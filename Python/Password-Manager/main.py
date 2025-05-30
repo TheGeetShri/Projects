@@ -1,7 +1,7 @@
 import json
 import os
 from cryptography.fernet import InvalidToken
-from Durlabh.encryption import token
+from Durlabh import encryption
 
 DATA_FILE = 'data.json'
 
@@ -21,16 +21,35 @@ def save_data(data):
     with open(DATA_FILE, 'w') as file:
         json.dump(data, file, indent=4)
 
-def add_passwords():
-    data = load_data()
-    total_pswd = len(list(data.keys()))
+def get_input(label):
+    while True:
+        value = input(label).strip()
+        if value:
+            return value
+        print("This field cannot be empty")
+
+def add_passwords(data):
+    total_pswd = sum(1 for accounts in data.values() for acc in accounts if acc.get('username'))
 
     print(f"|===== Total Saved Passwords: {total_pswd}. =====|")
-    website = input("🌐 Website: ").strip().title()
-    username = input("👤 Username: ").strip()
-    password = input("🔑 Password: ").strip()
-    encrypted_password = token.encrypt(password.encode()).decode()
+    website = get_input("🌐 Website: ").title()
+    username = get_input("👤 Username: ")
+    password = get_input("🔑 Password: ")
 
+    print(f"You entered:\n🌐 Website: {website}\n👤 Username: {username}\n🔑 Password: {password}")
+
+    while True:
+        confirm = get_input("Save this (y/n): ").lower()
+        if confirm == 'y':
+            break
+        elif confirm == 'n':
+            print("Cancelled. Going back.")
+            return
+        else:
+            print("Invalid input. Please enter 'y' or 'n'.")
+    
+    master_password = encryption.ask_master_password()
+    encrypted_password = encryption.encrypt_data(password, master_password).decode()
     if website in list(data.keys()):
         data[website].append({
             'username': username,
@@ -45,8 +64,7 @@ def add_passwords():
     save_data(data)
     print(f"[✔] Password saved for '{website}'.")
 
-def select_account():
-    data = load_data()
+def select_account(data):
 
     if not data:
         print(f"[i] Error, No Password Saved")
@@ -61,6 +79,7 @@ def select_account():
             return
         elif 1<= int(choice) <= len(websites):
             index = int(choice)-1
+            master_password = encryption.ask_master_password()
             website = websites[index]
             print(f"Accounts for Website: {website}")
             total_username = []
@@ -68,7 +87,7 @@ def select_account():
                 print(f"   {i}.👤 Username: {creds['username']}")
                 total_username.append(creds['username'])
                 try:
-                    decrypted_password = token.decrypt(creds['password'].encode()).decode()
+                    decrypted_password = encryption.decrypt_data(creds['password'], master_password)
                     print(f"     🔑 Password: {decrypted_password}")
                 except InvalidToken:
                     print("   [!] Error: Unable to decrypt password (Invalid encryption key or corrupted data).")
@@ -78,12 +97,12 @@ def select_account():
     except Exception as e:
         print(f"[i] Invalid Input: {e} ")
 
-def view_passwords():
-    select_account()
+def view_passwords(data):
+    select_account(data)
 
-def delete_passwords():
+def delete_passwords(data):
     try:
-        data, website, total_username = select_account()
+        data, website, total_username = select_account(data)
     except:
         return
     
@@ -109,7 +128,6 @@ def delete_passwords():
 def main():
     while True:
         wlc_msg = """
-|==== WELCOME TO PASSWORD MANAGER =====|
 1. Add Passwords
 2. View Passwords
 3. Delete Passwords
@@ -126,12 +144,13 @@ def main():
             print("[i] Invalid Input.")
             continue
         
+        data = load_data()
         if choice == '1':
-            add_passwords()
+            add_passwords(data)
         elif choice == '2':
-            view_passwords()
+            view_passwords(data)
         elif choice == '3':
-            delete_passwords()
+            delete_passwords(data)
         else:
             print("Goodbye! Thanks for using me.")
             break

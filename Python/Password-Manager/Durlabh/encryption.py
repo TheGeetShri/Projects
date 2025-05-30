@@ -1,24 +1,33 @@
 import os
+import hashlib
+import base64
 from cryptography.fernet import Fernet as ft
 
-KEY_FILE = "key.key"
+def ask_master_password():
+    input_msg = """
+Please Enter your Master Password: """
 
-def load_key():
-    if not os.path.exists(KEY_FILE):
-        generate_key()
-    try:
-        with open(KEY_FILE, 'rb') as key_file:
-            return key_file.read()
-    except Exception:
-        print("[!] Error: key.key is corrupted or empty. Cannot decrypt....")
-        return None
+    while True:
+        user_password = input(input_msg).strip()
+        if user_password:
+            return user_password
+        if user_password=='b':
+            return None
+        print("Please enter your password first or (b to go back): ")
 
-def save_key(key):
-    with open(KEY_FILE, 'wb') as key_file:
-        key_file.write(key)
+def encrypt_data(data, master_password):
+    key = generate_key(master_password)
+    fernet = ft(key)
+    return fernet.encrypt(data.encode())
 
-def generate_key():
-    key = ft.generate_key()
-    save_key(key)
+def decrypt_data(encrypted_data, master_password):
+    key = generate_key(master_password)
+    fernet = ft(key)
+    return fernet.decrypt(encrypted_data.encode()).decode()
 
-token = ft(load_key())
+def generate_key(master_password):
+    """hashing the master password to secure"""
+
+    hashed_password = hashlib.sha256(master_password.encode()).digest()
+    key = base64.urlsafe_b64encode(hashed_password)
+    return key
