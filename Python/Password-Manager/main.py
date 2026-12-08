@@ -1,7 +1,7 @@
 import json
 import os
 from cryptography.fernet import InvalidToken
-from Durlabh import encryption
+from GeetShri import encryption
 
 DATA_FILE = 'data.json'
 

@@ -49,7 +49,7 @@ A powerful and easy-to-use file organizer tool built using **Python** and **Tkin
 
 ```bash...
 # 1. Clone this repository
-git clone https://github.com/Durlabhx/Projects.git
+git clone https://github.com/TheGeetShri/Projects.git
 cd Projects/Python/File-Organizer
 
 # 2. Run the app
@@ -114,5 +114,5 @@ git push origin feature/YourFeatureName
 This project is licensed under the [MIT License](../../LICENSE).
 
 ## ✨ Author
-Created with 💻 by Durlabh Kashyap  
+Created with 💻 by TheGeetShri (TGS)  
 Feel free to connect / fork / improve!

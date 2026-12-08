@@ -1,4 +1,4 @@
-# 🚀 Durlabh's Developer Projects Repository
+# 🚀 GeetShri's Developer Projects Repository
 
 Welcome to my **Projects** repository!  
 This is a collection of all the small to mid-level projects I create during my learning journey in various programming languages like **Python**, **Java**, **HTML/CSS/JS**, and more.
